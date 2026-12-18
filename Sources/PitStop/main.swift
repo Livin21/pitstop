@@ -1,5 +1,10 @@
 import AppKit
 
+// `pitstop --check --json` and `pitstop --switch <email|soonest-reset>` — see CLI.swift.
+if let command = CLI.parse(CommandLine.arguments) {
+    CLI.run(command)
+}
+
 // `pitstop --check` — headless diagnostic: prints saved accounts and live
 // usage to stdout without starting the menu bar app. Useful for debugging
 // keychain access and the usage endpoint from a terminal.

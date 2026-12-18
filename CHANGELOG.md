@@ -5,6 +5,18 @@ All notable changes to PitStop are documented here. The format is based on
 appear on [GitHub Releases](https://github.com/Livin21/pitstop/releases).
 
 ## [Unreleased]
+### Added
+- **Command line for agents and scripts.** `pitstop --check --json` prints every
+  saved Claude Code account's 5-hour and weekly use and reset times as JSON.
+  `pitstop --switch <email>` switches the live Claude Code account through the
+  same code the menu uses, and `pitstop --switch soonest-reset` picks the account
+  below its limits whose weekly limit resets first. A running menu bar app
+  refreshes after a switch. `make-app.sh` links `pitstop` into `~/.local/bin`
+  (skip with `PITSTOP_NO_LINK=1`).
+
+### Changed
+- Credential writes (capture and switch) now take a cross-process lock,
+  `pitstop-credentials.lock`, so the CLI and the menu bar app never write at once.
 
 ## [0.6.1] - 2026-10-31
 ### Changed

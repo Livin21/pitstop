@@ -31,4 +31,12 @@ PLIST="$APP/Contents/Info.plist"
 
 codesign --force --sign - "$APP"
 
+# `pitstop` on PATH (no sudo): symlink into ~/.local/bin, idempotently.
+# Skip with PITSTOP_NO_LINK=1.
+if [[ -z "${PITSTOP_NO_LINK:-}" ]]; then
+  mkdir -p "$HOME/.local/bin"
+  ln -sfn "$APP/Contents/MacOS/PitStop" "$HOME/.local/bin/pitstop"
+  echo "Linked ~/.local/bin/pitstop -> $APP/Contents/MacOS/PitStop"
+fi
+
 echo "Installed $APP (v$VERSION build $BUILD)"

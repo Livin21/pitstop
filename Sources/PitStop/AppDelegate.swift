@@ -267,6 +267,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         buildMenu()
         refreshAll()
 
+        // `pitstop --switch` posts this after changing the live account.
+        DistributedNotificationCenter.default().addObserver(
+            forName: CLI.refreshNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.refreshNow(nil) }
+        }
+
         let t = Timer(timeInterval: refreshInterval, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refreshAll() }
         }

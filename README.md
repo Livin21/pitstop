@@ -261,6 +261,22 @@ points at the new account:
   new CLI sessions pick the swap up immediately; a running Antigravity may
   need a restart to notice.
 
+## Command line
+
+`make-app.sh` also links `~/.local/bin/pitstop` to the installed binary
+(set `PITSTOP_NO_LINK=1` to skip). For shells and scripts, no clicks:
+
+- `pitstop --check` — human-readable usage for every account.
+- `pitstop --check --json` — the Claude Code accounts as JSON: `email`,
+  `active`, `plan`, `five_hour` and `weekly` (`used_percent`, `resets_at` as
+  ISO 8601) and `error`. Codex and Gemini are not included.
+- `pitstop --switch <email>` — switch the live Claude Code account, the same
+  way the menu's Switch does. Exit 0 when switched or already active, 2 for
+  an unknown email, 1 for any failure (reason on stderr). A running menu bar
+  app refreshes itself afterwards.
+- `pitstop --switch soonest-reset` — switch to the saved account whose weekly
+  limit resets soonest, among those below their 5-hour and weekly limits.
+
 ## Development
 
 `./scripts/make-app.sh` builds release and installs

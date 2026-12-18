@@ -211,6 +211,34 @@ final class ProfileStore {
     /// caller can notice an external re-login).
     @discardableResult
     func captureCurrent() async throws -> (profile: Profile?, changed: Bool) {
+        try await withCredentialLock { try await captureCurrentLocked() }
+    }
+
+    /// Cross-process lock around every credential write (capture, switch), so
+    /// a `pitstop --switch` and the running menu bar app never write at once.
+    /// A separate file from pitstop.lock, which the running app holds for its
+    /// whole lifetime. Polls (non-blocking flock) so it never stalls a thread;
+    /// gives up after `timeout` seconds. The lock is per open file, so it also
+    /// serialises two stores inside one process.
+    func withCredentialLock<T>(timeout: TimeInterval = 30,
+                               _ body: () async throws -> T) async throws -> T {
+        let dir = deps.file.deletingLastPathComponent()
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let fd = open(dir.appendingPathComponent("pitstop-credentials.lock").path,
+                      O_CREAT | O_RDWR, 0o600)
+        guard fd >= 0 else { return try await body() }
+        defer { close(fd) }   // closing releases the flock
+        let deadline = Date().addingTimeInterval(timeout)
+        while flock(fd, LOCK_EX | LOCK_NB) != 0 {
+            if Date() > deadline {
+                throw StoreError(message: "Another PitStop is writing credentials (lock busy for \(Int(timeout))s)")
+            }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        return try await body()
+    }
+
+    private func captureCurrentLocked() async throws -> (profile: Profile?, changed: Bool) {
         guard let blob = try await deps.readLive() else { return (nil, false) }
         guard let account = deps.oauthAccount(),
               let email = account["emailAddress"] as? String else { return (nil, false) }
@@ -285,7 +313,11 @@ final class ProfileStore {
         // A failed snapshot aborts the switch: overwriting the live item
         // without a fresh copy of the outgoing account could lose its only
         // valid refresh token. (A nil return — nobody logged in — is fine.)
-        _ = try await captureCurrent()
+        try await withCredentialLock { try await switchLocked(to: email) }
+    }
+
+    private func switchLocked(to email: String) async throws {
+        _ = try await captureCurrentLocked()
         guard let profile = profiles.first(where: { $0.email == email }) else {
             throw StoreError(message: "No saved profile for \(email)")
         }
