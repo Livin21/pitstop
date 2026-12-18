@@ -5,6 +5,8 @@ All notable changes to PitStop are documented here. The format is based on
 appear on [GitHub Releases](https://github.com/Livin21/pitstop/releases).
 
 ## [Unreleased]
+
+## [0.7.0] - 2026-12-18
 ### Added
 - **Command line for agents and scripts.** `pitstop --check --json` prints every
   saved Claude Code account's 5-hour and weekly use and reset times as JSON.
@@ -242,7 +244,8 @@ First versioned release.
 ### Fixed
 - Fall back to Desktop usage when a merged account's Claude Code fetch fails.
 
-[Unreleased]: https://github.com/Livin21/pitstop/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/Livin21/pitstop/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Livin21/pitstop/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/Livin21/pitstop/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Livin21/pitstop/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Livin21/pitstop/compare/v0.4.2...v0.5.0
