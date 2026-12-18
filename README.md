@@ -261,6 +261,11 @@ points at the new account:
   new CLI sessions pick the swap up immediately; a running Antigravity may
   need a restart to notice.
 
+To move running Claude Code sessions to the new account at once, restart
+them. [claude-auto-restart](https://github.com/Livin21/claude-auto-restart)
+does that for sessions in Herdr tabs. At a usage limit it also calls
+`pitstop --switch` and continues the work on the other account.
+
 ## Command line
 
 `make-app.sh` also links `~/.local/bin/pitstop` to the installed binary
